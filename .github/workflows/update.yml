@@ -20,9 +20,6 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -32,8 +29,6 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
-      - id: deploy
-        uses: actions/deploy-pages@v4
       - name: 定期実行が止まらないよう記録を残す（毎月1日だけ）
         if: github.event.schedule == '3 0 1 * *'
         run: |
@@ -43,3 +38,14 @@ jobs:
           git add keepalive.txt
           git commit -m "定期実行を続けるための記録"
           git push
+
+  # 同じジョブでアップロード直後に公開すると、アップロードした中身がまだ見えずに失敗することがある（2026-11-24）
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
