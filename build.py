@@ -160,6 +160,11 @@ def main():
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:
         f.write(render(by_tab, failed, now))
+    # 朝のまとめ（aisuke-202/morning-brief）が、世界情勢の材料として読む
+    with open(os.path.join(os.path.dirname(OUT), "headlines.json"), "w", encoding="utf-8") as f:
+        json.dump({"updated": now.isoformat(timespec="minutes"), "failed": failed,
+                   "items": [dict(it, ts=int(it["ts"])) for t, _ in TABS for it in by_tab[t]]},
+                  f, ensure_ascii=False, indent=1)
     print(json.dumps({t: len(v) for t, v in by_tab.items()}, ensure_ascii=False), "失敗:", failed or "なし")
 
 
