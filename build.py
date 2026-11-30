@@ -82,8 +82,13 @@ def parse_feed(feed, raw):
                     title = m.group(1).strip()
                     source = source or m.group(2).strip()
             source = re.sub(r"^https?://(www\.)?|/$", "", source or "")  # URLだけの媒体名はドメインにする
-        items.append({"tab": feed["tab"], "title": title, "link": link,
-                      "source": source or feed["name"], "ts": when.timestamp()})
+        item = {"tab": feed["tab"], "title": title, "link": link,
+                "source": source or feed["name"], "ts": when.timestamp()}
+        if feed["source"]:  # 媒体自身のRSSの要約（BBCなど）。朝のまとめが記事の中身の確認に使う
+            summary = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", child_text(el, "description")))).strip()
+            if summary and summary != title:
+                item["summary"] = summary[:300]
+        items.append(item)
     return items
 
 
